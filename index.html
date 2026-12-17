@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pace: find people to get out and do things with</title>
+<meta name="description" content="What's your pace? Get out and do things with friends, old and new. Coffee walks, pickup games, group rides, pottery. Come as you are.">
+<meta name="theme-color" content="#F1F7F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171122" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+
+<!-- How the link looks when it's sent in iMessage. These need the page's full web address. -->
+<meta property="og:title" content="What's your pace?">
+<meta property="og:description" content="Get out and do things with friends, old and new. Coffee walks, pickup games, group rides, pottery. Come as you are.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dbag-crypto.github.io/pace-site/">
+<meta property="og:image" content="https://dbag-crypto.github.io/pace-site/images/icon-512.png">
+
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+<style>
+  /* The app's font, General Sans, served from this site (its license allows this). */
+  @font-face { font-family: "General Sans"; src: url("fonts/GeneralSans-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "General Sans"; src: url("fonts/GeneralSans-Medium.otf") format("opentype"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "General Sans"; src: url("fonts/GeneralSans-Semibold.otf") format("opentype"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "General Sans"; src: url("fonts/GeneralSans-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+
+  /* The app's colors (Pace/Components/Theme.swift), light and dark. */
+  :root {
+    --bg: #F1F7F4; --card: #FFFFFF; --ink: #27183F; --soft: #5D5272; --line: #D5E2DC;
+    --go: #5B2FD1; --go-text: #FFFFFF; --pop: #FFD23F; --pop-ink: #27183F;
+    --pickup: #E8710A; --rides: #0D9488; --classes: #6D3FF0; --socials: #E11D74;
+    --beginner: #12805A;
+    --pad: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171122; --card: #221A31; --ink: #F3EFFB; --soft: #BBB0CF; --line: #3A2F4F;
+      --go: #B9A0FF; --go-text: #1D1230; --beginner: #4FD1A0;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink); overflow-x: clip;
+    font: 400 17px/1.45 "General Sans", -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 12px var(--pad) 0; }
+  h1, h2, h3 { margin: 0; line-height: 1.1; letter-spacing: -0.02em; }
+  h2 { font-size: 26px; font-weight: 700; margin-bottom: 14px; }
+  h3 { font-size: 19px; font-weight: 600; }
+  p { margin: 0; }
+  strong { font-weight: 600; }
+  a { color: var(--go); }
+  [tabindex="-1"]:focus { outline: none; }
+  section { padding: 48px 0 0; }
+  .soft { color: var(--soft); }
+
+  /* Buttons: big and easy to hit with a thumb. */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; min-height: 58px; padding: 14px 22px;
+    border: 0; border-radius: 999px; font-family: inherit; font-size: 18px; font-weight: 600; line-height: 1.2;
+    text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none; user-select: none;
+    transition: transform .15s ease, filter .15s ease, opacity .2s ease;
+  }
+  .btn:active { transform: scale(.96); filter: brightness(.94); }
+  .btn:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; }
+  .btn-go { background: var(--go); color: var(--go-text); box-shadow: 0 10px 28px color-mix(in srgb, var(--go) 30%, transparent); }
+  .btn-dark { background: var(--pop-ink); color: #fff; }
+  .btn-big { min-height: 64px; font-size: 20px; }
+  .btn[aria-disabled="true"] { opacity: .45; box-shadow: none; pointer-events: none; }
+
+  /* Icon tiles, like the app's: a white picture on a rounded square in its color. Set --c for the color. */
+  .tile {
+    flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--c) 70%, white), var(--c));
+  }
+  .tile svg { width: 27px; height: 27px; }
+  .ic { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Things fade up as you scroll to them (only when the script runs, and never with Reduce Motion). */
+  html.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  html.js .reveal.seen { opacity: 1; transform: none; }
+
+  /* 1. Top of the page: the same yellow header as Explore in the app */
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 4px 2px 12px; font-size: 15px; }
+  .topbar img { width: 32px; height: 32px; border-radius: 8px; }
+  .hero {
+    background: linear-gradient(135deg, #FFD23F, #FFB13F); color: var(--pop-ink);
+    border-radius: 26px; padding: 24px 22px 22px; position: relative; overflow: hidden;
+  }
+  .hero::after { /* a soft light that slowly drifts across */
+    content: ""; position: absolute; inset: -40% -60%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,255,255,.45), transparent 70%);
+    animation: glow 9s ease-in-out infinite alternate;
+  }
+  @keyframes glow { from { transform: translate(-25%, -10%); } to { transform: translate(25%, 10%); } }
+  .hero > * { position: relative; z-index: 1; }
+  .hero h1 { font-size: 52px; font-weight: 700; margin-bottom: 10px; }
+  .hero p { font-size: 17px; margin-bottom: 22px; max-width: 30em; }
+  .hero .hero-art { position: absolute; top: 18px; right: 16px; display: flex; gap: 6px; align-items: flex-start; z-index: 2; }
+  .hero-art .tile { width: 38px; height: 38px; border-radius: 12px; animation: bob 1.8s ease-in-out infinite alternate; box-shadow: 0 6px 14px rgba(39,24,63,.18); }
+  .hero-art .tile svg { width: 21px; height: 21px; }
+  .hero-art .tile:nth-child(2) { animation-delay: -.9s; margin-top: 10px; }
+  .hero-art .tile:nth-child(3) { animation-delay: -.5s; margin-top: 2px; }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(7px); } }
+
+  /* 2. What it's for: tinted cards, like activity cards in Explore */
+  .uses { display: grid; gap: 12px; }
+  .use {
+    display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 20px;
+    background: color-mix(in srgb, var(--c) 14%, var(--card));
+    border: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent);
+    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 8px 22px color-mix(in srgb, var(--c) 14%, transparent);
+  }
+  .use .tile { box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 35%, transparent); }
+  .use h3 { letter-spacing: -.01em; }
+  .use p { margin-top: 3px; line-height: 1.4; }
+  html.js .uses .use:nth-child(2) { transition-delay: .08s; }
+  html.js .uses .use:nth-child(3) { transition-delay: .16s; }
+
+  /* 3. See it: a live phone showing Explore, with a ticket floating beside it */
+  .showcase { position: relative; display: flex; justify-content: center; padding: 8px 0 44px; }
+  .phone {
+    width: min(282px, 74vw); aspect-ratio: 9 / 19; border-radius: 42px; padding: 9px;
+    background: #1b1424; box-shadow: 0 24px 60px rgba(39,24,63,.28);
+  }
+  .screen {
+    position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #F1F7F4;
+    color: #27183F; /* the phone always shows the app in light mode */
+  }
+  .island { position: absolute; top: 9px; left: 50%; width: 78px; height: 22px; margin-left: -39px; border-radius: 12px; background: #1b1424; z-index: 3; }
+  /* The header stays put at the top, like Explore; the cards scroll up under it. */
+  .m-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: 36px 10px 8px; background: linear-gradient(#F1F7F4 85%, rgba(241,247,244,0)); }
+  /* Two identical sets of cards scroll up forever; moving by exactly one set makes the loop seamless. */
+  .feed { position: absolute; left: 10px; right: 10px; top: 118px; animation: feed 34s linear infinite; }
+  @keyframes feed { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+  .m-head {
+    background: linear-gradient(135deg, #FFD23F, #FFB13F); border-radius: 16px; padding: 12px;
+  }
+  .m-head b { display: block; font-size: 22px; letter-spacing: -.02em; }
+  .m-head span { font-size: 10.5px; line-height: 1.3; display: block; margin-top: 3px; }
+  /* A copy of the app's Explore card (ActivityCard in BrowseView.swift), at about 62% size. */
+  .m-card {
+    border-radius: 13px; padding: 10px; margin-bottom: 8px; display: grid; gap: 5px;
+    background: color-mix(in srgb, var(--c) 20%, #fff); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  }
+  .m-row { display: flex; gap: 7px; align-items: flex-start; }
+  .m-row .tile { width: 32px; height: 32px; border-radius: 10px; }
+  .m-row .tile svg { width: 18px; height: 18px; }
+  .m-level { display: flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 600; color: var(--lv); }
+  .m-level i { width: 7px; height: 7px; background: var(--lv); }
+  .m-level.beg i { border-radius: 50%; }
+  .m-level.exp i { transform: rotate(45deg) scale(.85); }
+  .m-title { font-size: 13.5px; font-weight: 700; color: var(--c); line-height: 1.12; letter-spacing: -.01em; margin-top: 2px; }
+  .m-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .m-badges span { font-size: 7.5px; font-weight: 600; padding: 2.5px 6px; border-radius: 999px; background: color-mix(in srgb, var(--b) 32%, transparent); }
+  .m-host, .m-going { display: flex; align-items: center; gap: 6px; font-size: 9px; color: #5D5272; }
+  .m-host b { color: #27183F; font-weight: 600; }
+  .av { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--a); color: #27183F; font-size: 9.5px; font-weight: 600; }
+  .m-going { color: #27183F; font-weight: 600; }
+  .m-faces { display: flex; }
+  .m-faces .av { width: 20px; height: 20px; font-size: 8.5px; border: 1.5px solid #fff; margin-left: -6px; }
+  .m-faces .av:first-child { margin-left: 0; }
+  .m-when { display: grid; gap: 1px; font-size: 9px; color: #5D5272; }
+  .m-when span { display: flex; align-items: center; gap: 4px; }
+  .m-when svg { width: 10px; height: 10px; flex: none; }
+  .m-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
+  .m-price { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
+  .m-join { font-size: 9.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: #5B2FD1; color: #fff; }
+  .ticket {
+    position: absolute; right: 0; bottom: -18px; width: 160px; padding: 12px 14px; border-radius: 18px;
+    background: var(--card); color: var(--ink); box-shadow: 0 16px 36px rgba(39,24,63,.22);
+    transform: rotate(4deg); animation: float 3.2s ease-in-out infinite alternate;
+  }
+  @keyframes float { from { transform: rotate(4deg) translateY(0); } to { transform: rotate(2deg) translateY(-8px); } }
+  .ticket small { display: block; font-size: 11px; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
+  .ticket b { display: block; font-size: 14px; margin: 2px 0 8px; line-height: 1.2; }
+  .ticket .in { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--beginner); }
+  .ticket .in svg { width: 18px; height: 18px; }
+  .showcase-cap { text-align: center; margin-top: 4px; }
+
+  /* 4. How it works */
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; }
+  .steps li { display: flex; gap: 14px; padding: 0 0 20px; position: relative; }
+  .steps li:not(:last-child)::before {
+    content: ""; position: absolute; left: 25px; top: 58px; bottom: 6px; width: 2px; background: var(--line);
+  }
+  .steps .tile { --c: var(--go); }
+  .steps h3 { padding-top: 4px; }
+  .steps p { margin-top: 3px; }
+
+  /* 5. The last nudge */
+  .ready {
+    text-align: center; padding: 28px 22px 24px; border-radius: 26px;
+    background: color-mix(in srgb, var(--go) 12%, var(--card)); border: 1.5px solid color-mix(in srgb, var(--go) 35%, transparent);
+  }
+  .ready h2 { margin-bottom: 6px; }
+  .ready p { margin-bottom: 20px; }
+
+  /* Waitlist: only shown once it's connected and really saves emails */
+  .waitlist { padding: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+  .waitlist label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .waitlist input {
+    width: 100%; min-height: 56px; padding: 14px 18px; margin-bottom: 12px;
+    border: 2px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--ink);
+    font-family: inherit; font-size: 17px; font-weight: 500; /* 16px or more stops iPhone zooming in */
+  }
+  .waitlist input:focus { outline: none; border-color: var(--go); }
+  .waitlist input[aria-invalid="true"] { border-color: #D92D20; }
+  .form-msg { min-height: 1.45em; margin-top: 12px; font-size: 15px; }
+  .form-msg.bad { color: #D92D20; font-weight: 600; }
+  .wait-done { text-align: center; padding: 8px 0; }
+  .wait-done .tile { --c: var(--beginner); margin: 0 auto 8px; }
+
+  /* Footer */
+  footer { max-width: 560px; margin: 0 auto; padding: 40px var(--pad) calc(40px + env(safe-area-inset-bottom)); font-size: 15px; text-align: center; }
+
+  /* ===== The three steps: one at a time, filling the screen ===== */
+  .flow {
+    position: fixed; inset: 0; z-index: 10; background: var(--bg); overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(8px + env(safe-area-inset-top)) var(--pad) calc(24px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column;
+  }
+  .flow[hidden] { display: none; }
+  .flow-top, .progress, .flow-body { max-width: 520px; width: 100%; margin-left: auto; margin-right: auto; }
+  .flow-top { display: flex; align-items: center; justify-content: space-between; }
+  .flow-nav {
+    min-width: 48px; min-height: 48px; padding: 0 8px; border: 0; background: none; color: var(--go);
+    font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .flow-nav.close { font-size: 30px; font-weight: 400; color: var(--soft); justify-content: flex-end; }
+  .progress { display: flex; gap: 6px; margin-top: 6px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; position: relative; }
+  .progress span::after { content: ""; position: absolute; inset: 0; background: var(--go); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .progress span.on::after { transform: scaleX(1); }
+  .flow-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px 0; }
+  .flow-step[hidden] { display: none; }
+  .flow-step.enter { animation: enter .4s cubic-bezier(.2,.8,.2,1); }
+  .flow-step.enter-back { animation: enter-back .4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes enter { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+  @keyframes enter-back { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+  .flow-count { font-size: 15px; font-weight: 600; color: var(--go); margin-bottom: 6px; }
+  .flow-step h2 { font-size: 34px; margin-bottom: 10px; }
+  .flow-step .say { font-size: 18px; margin-bottom: 22px; }
+  .flow-step .after { font-size: 16px; margin-top: 14px; text-align: center; }
+  .flow-step .other {
+    display: block; margin: 14px auto 0; min-height: 48px; padding: 0 12px; border: 0; background: none; color: var(--go);
+    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .iphone-only { background: color-mix(in srgb, var(--pop) 35%, var(--card)); border-radius: 16px; padding: 12px 16px; font-size: 15px; margin-bottom: 18px; }
+  html.ios .iphone-only { display: none; }
+
+  /* A little picture of what they'll tap */
+  .peek-card {
+    display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px; margin-bottom: 26px;
+    background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(39,24,63,.08);
+  }
+  .peek-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .peek-card .app-ic { width: 54px; height: 54px; border-radius: 13px; flex: none; }
+  .peek-card .tile { --c: #1D7FE0; width: 54px; height: 54px; border-radius: 13px; }
+  .peek-card .name { flex: 1; min-width: 0; }
+  .peek-card .name b { display: block; font-size: 17px; }
+  .peek-card .name span { font-size: 14px; color: var(--soft); }
+  .fake-btn {
+    flex: none; padding: 7px 16px; border-radius: 999px; font-weight: 700; font-size: 15px;
+    background: #0A84FF; color: #fff;
+  }
+  .fake-btn.next { background: color-mix(in srgb, #0A84FF 14%, var(--card)); color: #0A84FF; }
+  .pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(10,132,255,.45); } 50% { box-shadow: 0 0 0 9px rgba(10,132,255,0); } }
+  .arrow { color: var(--soft); flex: none; }
+  .home { display: flex; justify-content: center; margin-bottom: 26px; }
+  .home-app { text-align: center; font-size: 14px; font-weight: 600; }
+  .home-app img { display: block; width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 6px; box-shadow: 0 10px 24px rgba(39,24,63,.18); }
+  .home-app i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #FF9F0A; margin-right: 5px; vertical-align: 1px; }
+
+  /* Confetti, like the app's */
+  .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+  .confetti i {
+    position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+    animation: fall var(--t) cubic-bezier(.25,.6,.4,1) forwards;
+  }
+  @keyframes fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html.js .reveal { opacity: 1; transform: none; }
+  }
+
+  /* Bigger screens: same page, a little more room. */
+  @media (min-width: 900px) {
+    main, footer { max-width: 760px; }
+    .uses { grid-template-columns: repeat(3, 1fr); }
+    .use { flex-direction: column; align-items: flex-start; }
+    .ticket { right: 12%; }
+  }
+</style>
+</head>
+<body>
+<!-- Pace's own simple icons, drawn for the web (the app's SF Symbols can't be used on websites). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ball" viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24" class="ic"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16 9 9h7l2.5 7M9 9l3.5 7 3.5-7M7.5 6.5h3M14.5 5.5h2.5l-1 3.5"/></symbol>
+  <symbol id="i-vase" viewBox="0 0 24 24" class="ic"><path d="M9 3h6M10 3v3.2C10 7.4 6 9 6 13.5 6 17.6 8.7 21 12 21s6-3.4 6-7.5C18 9 14 7.4 14 6.2V3M7 13h10"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24" class="ic"><path d="M4.5 9.5h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.25a2.75 2.75 0 0 1 0 5.5H16"/><path d="M3.5 21h14"/><path d="M8.5 3c-.8.9-.8 1.9 0 2.8s.8 1.9 0 2.7M12.5 3c-.8.9-.8 1.9 0 2.8s.8 1.9 0 2.7"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" class="ic"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" class="ic"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24" class="ic"><path d="M3.5 7h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7v10" stroke-dasharray="1.5 2.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" class="ic"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<main>
+  <!-- 1. What Pace is, and the button -->
+  <div class="topbar">
+    <img src="images/icon-512.png" alt="Pace app icon">
+    <span class="soft">Free iPhone beta</span>
+  </div>
+  <header class="hero">
+    <div class="hero-art" aria-hidden="true">
+      <span class="tile" style="--c: var(--rides)"><svg><use href="#i-bike"/></svg></span>
+      <span class="tile" style="--c: var(--pickup)"><svg><use href="#i-ball"/></svg></span>
+      <span class="tile" style="--c: var(--socials)"><svg><use href="#i-vase"/></svg></span>
+    </div>
+    <h1>Pace</h1>
+    <p><strong>What's your pace?</strong> Get out and do things with friends, old and new. Coffee walks, pickup games, group rides, pottery. Come as you are.</p>
+    <a class="btn btn-dark btn-big start-link" href="#join-1">Join Pace</a>
+  </header>
+
+  <!-- 2. What it's for -->
+  <section aria-labelledby="for-title">
+    <h2 id="for-title" class="reveal">Get out and do things</h2>
+    <div class="uses">
+      <div class="use reveal" style="--c: var(--pickup)">
+        <span class="tile" aria-hidden="true"><svg><use href="#i-ball"/></svg></span>
+        <div><h3>Pickup games tonight</h3><p class="soft">See who's playing near you and grab the last spot.</p></div>
+      </div>
+      <div class="use reveal" style="--c: var(--rides)">
+        <span class="tile" aria-hidden="true"><svg><use href="#i-bike"/></svg></span>
+        <div><h3>Group rides at your level</h3><p class="soft">Beginner, intermediate or expert, so nobody gets left behind.</p></div>
+      </div>
+      <div class="use reveal" style="--c: var(--socials)">
+        <span class="tile" aria-hidden="true"><svg><use href="#i-cup"/></svg></span>
+        <div><h3>Host your own</h3><p class="soft">Host a game night, tailgate or run&nbsp;club.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. See it in the app -->
+  <section aria-labelledby="see-title">
+    <h2 id="see-title" class="reveal">See what's happening</h2>
+    <div class="showcase reveal">
+      <div class="phone" role="img" aria-label="The Pace app showing activities nearby: a pickup basketball game, a coffee ride, a pottery night, a coffee walk and a dawn hill ride.">
+        <div class="screen" aria-hidden="true">
+          <div class="island"></div>
+          <div class="m-top"><div class="m-head"><b>Pace</b><span>What's your pace? Find people to get out and do things with.</span></div></div>
+          <div class="feed" id="feed"><div class="feed-set">
+            <div class="m-card" style="--c:#E8710A">
+              <div class="m-row"><span class="tile"><svg><use href="#i-ball"/></svg></span>
+                <div><p class="m-level beg" style="--lv:#12805A"><i></i>Beginner</p><p class="m-title">Sunset pickup hoops</p></div></div>
+              <div class="m-badges"><span style="--b:#E8710A">Pick-up Sports</span><span style="--b:#E8710A">Pickup basketball</span></div>
+              <p class="m-host"><span class="av" style="--a:#FFD23F">J</span>Hosted by <b>Jordan</b></p>
+              <div class="m-when"><span><svg><use href="#i-cal"/></svg>Starts in 2 hours</span><span><svg><use href="#i-pin"/></svg>Mar Vista Park · 0.8 mi</span></div>
+              <p class="m-going"><span class="m-faces"><span class="av" style="--a:#FF9F8A">M</span><span class="av" style="--a:#8FE3CF">D</span><span class="av" style="--a:#B9A6FF">P</span><span class="av" style="--a:#FFB3D1">S</span><span class="av" style="--a:#9BD6FF">A</span></span>7 going · 3 spots left</p>
+              <div class="m-foot"><span class="m-price">Free</span><span class="m-join">I'm In</span></div>
+            </div>
+            <div class="m-card" style="--c:#0D9488">
+              <div class="m-row"><span class="tile"><svg><use href="#i-bike"/></svg></span>
+                <div><p class="m-level int" style="--lv:#1769C2"><i></i>Intermediate</p><p class="m-title">Saturday coffee ride</p></div></div>
+              <div class="m-badges"><span style="--b:#0D9488">Rides, Runs, and Walks</span><span style="--b:#0D9488">Cycling</span></div>
+              <p class="m-host"><span class="av" style="--a:#FF9F8A">M</span>Hosted by <b>Maya</b></p>
+              <div class="m-when"><span><svg><use href="#i-cal"/></svg>Saturday, January 9, 8:00 AM (1–2 hrs)</span><span><svg><use href="#i-pin"/></svg>Culver City Stairs · 2.1 mi</span></div>
+              <p class="m-going"><span class="m-faces"><span class="av" style="--a:#C6E86A">L</span><span class="av" style="--a:#FFC27A">R</span><span class="av" style="--a:#FFD23F">T</span><span class="av" style="--a:#8FE3CF">K</span><span class="av" style="--a:#FFB3D1">N</span></span>12 going</p>
+              <div class="m-foot"><span class="m-price">Free</span><span class="m-join">I'm In</span></div>
+            </div>
+            <div class="m-card" style="--c:#6D3FF0">
+              <div class="m-row"><span class="tile"><svg><use href="#i-vase"/></svg></span>
+                <div><p class="m-level beg" style="--lv:#12805A"><i></i>Beginner</p><p class="m-title">Wheel-throwing night</p></div></div>
+              <div class="m-badges"><span style="--b:#6D3FF0">Classes</span><span style="--b:#E11D74">Pottery</span></div>
+              <p class="m-host"><span class="av" style="--a:#B9A6FF">P</span>Hosted by <b>Priya</b></p>
+              <div class="m-when"><span><svg><use href="#i-cal"/></svg>Thursday, January 7, 7:00 PM (2 hrs)</span><span><svg><use href="#i-pin"/></svg>Clay Corner Studio · 1.4 mi</span></div>
+              <p class="m-going"><span class="m-faces"><span class="av" style="--a:#B9A6FF">E</span><span class="av" style="--a:#9BD6FF">C</span><span class="av" style="--a:#FFC27A">O</span></span>6 going · 2 spots left</p>
+              <div class="m-foot"><span class="m-price">$25</span><span class="m-join">I'm In</span></div>
+            </div>
+            <div class="m-card" style="--c:#E11D74">
+              <div class="m-row"><span class="tile"><svg><use href="#i-cup"/></svg></span>
+                <div><p class="m-level beg" style="--lv:#12805A"><i></i>Beginner</p><p class="m-title">Sunday coffee walk</p></div></div>
+              <div class="m-badges"><span style="--b:#E11D74">Socials</span><span style="--b:#0D9488">Walking groups</span></div>
+              <p class="m-host"><span class="av" style="--a:#FFB3D1">S</span>Hosted by <b>Sam</b></p>
+              <div class="m-when"><span><svg><use href="#i-cal"/></svg>Sunday, January 10, 9:30 AM (1 hr)</span><span><svg><use href="#i-pin"/></svg>Venice Canals · 3.0 mi</span></div>
+              <p class="m-going"><span class="m-faces"><span class="av" style="--a:#C6E86A">B</span><span class="av" style="--a:#FF9F8A">G</span><span class="av" style="--a:#FFD23F">J</span><span class="av" style="--a:#8FE3CF">D</span><span class="av" style="--a:#9BD6FF">A</span></span>9 going</p>
+              <div class="m-foot"><span class="m-price">Free</span><span class="m-join">I'm In</span></div>
+            </div>
+            <div class="m-card" style="--c:#0D9488">
+              <div class="m-row"><span class="tile"><svg><use href="#i-bike"/></svg></span>
+                <div><p class="m-level exp" style="--lv:#27183F"><i></i>Expert</p><p class="m-title">Hill repeats at dawn</p></div></div>
+              <div class="m-badges"><span style="--b:#1D7FE0">Workouts</span><span style="--b:#0D9488">Cycling</span></div>
+              <p class="m-host"><span class="av" style="--a:#9BD6FF">A</span>Hosted by <b>Alex</b></p>
+              <div class="m-when"><span><svg><use href="#i-cal"/></svg>Tomorrow, 6:15 AM (1 hr)</span><span><svg><use href="#i-pin"/></svg>Baldwin Hills Overlook · 2.6 mi</span></div>
+              <p class="m-going"><span class="m-faces"><span class="av" style="--a:#FFD23F">T</span><span class="av" style="--a:#8FE3CF">K</span><span class="av" style="--a:#FFC27A">R</span></span>4 going · 4 spots left</p>
+              <div class="m-foot"><span class="m-price">Free</span><span class="m-join">I'm In</span></div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+      <div class="ticket" aria-hidden="true">
+        <small>Your ticket</small>
+        <b>Sunset pickup hoops</b>
+        <span class="in"><svg><use href="#i-check"/></svg>Checked in</span>
+      </div>
+    </div>
+    <p class="showcase-cap soft reveal">Real things, near you, this week.</p>
+  </section>
+
+  <!-- 4. How it works -->
+  <section aria-labelledby="how-title">
+    <h2 id="how-title" class="reveal">How it works</h2>
+    <ol class="steps">
+      <li class="reveal"><span class="tile" aria-hidden="true"><svg><use href="#i-pin"/></svg></span><div><h3>Find something nearby</h3><p class="soft">Browse what's on around you, or follow people you like going out with.</p></div></li>
+      <li class="reveal"><span class="tile" aria-hidden="true"><svg><use href="#i-ticket"/></svg></span><div><h3>Grab a spot</h3><p class="soft">One tap and a ticket lands on your phone.</p></div></li>
+      <li class="reveal"><span class="tile" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Show up</h3><p class="soft">The host scans your ticket and checks you in. That's it.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- 5. The last nudge -->
+  <section aria-labelledby="ready-title">
+    <div class="ready reveal">
+      <h2 id="ready-title">Ready when you are</h2>
+      <p class="soft">Three quick steps on your iPhone.</p>
+      <a class="btn btn-go btn-big start-link" href="#join-1">Let's go</a>
+    </div>
+  </section>
+
+  <!-- Waitlist: hidden until it's connected (see SUPABASE_URL below), so it never pretends to save -->
+  <section id="waitlist" aria-labelledby="wait-title" hidden>
+    <h2 id="wait-title">Not ready yet?</h2>
+    <div class="waitlist">
+      <form id="wait-form" novalidate>
+        <label for="email">Your email</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" required>
+        <button class="btn btn-go" type="submit">Tell me at launch</button>
+        <p class="form-msg soft" id="form-msg" aria-live="polite">One message when Pace is on the App Store. Nothing else.</p>
+      </form>
+      <div class="wait-done" id="wait-done" hidden>
+        <span class="tile" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+        <h3>You're on the list</h3>
+        <p class="soft">We'll send one message when Pace is on the App Store.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="soft"><strong>Pace</strong> · Made for getting out there<span id="contact-wrap" hidden> · <a id="contact" href="#"></a></span></p>
+  <!-- Privacy policy and terms links go here once they exist. -->
+</footer>
+
+<!-- The three steps. Each one is its own spot in the browser's history (#join-1, #join-2, #join-3),
+     so the back arrow and swipe-back go to the step before. -->
+<div class="flow" id="flow" role="dialog" aria-modal="true" aria-labelledby="flow-title-1" hidden>
+  <div class="flow-top">
+    <button class="flow-nav" id="flow-back" type="button">‹ Back</button>
+    <button class="flow-nav close" id="flow-close" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="flow-body">
+    <p class="iphone-only">Pace is iPhone-only for now. Open this page on your iPhone to join.</p>
+
+    <div class="flow-step" data-step="1">
+      <p class="flow-count">Step 1 of 3</p>
+      <h2 id="flow-title-1" tabindex="-1">Download TestFlight</h2>
+      <p class="say soft">Apple's free app for trying new apps. It's where Pace's beta lives.</p>
+      <div class="peek-card" aria-hidden="true">
+        <span class="tile"><svg><use href="#i-download"/></svg></span>
+        <div class="name"><b>TestFlight</b><span>Apple · Free</span></div>
+        <span class="fake-btn pulse">Get</span>
+      </div>
+      <a class="btn btn-go btn-big" id="testflight-btn" href="#" data-next="2">Open the App Store</a>
+      <p class="after soft">Tap <strong>Get</strong>, then come back here.</p>
+      <button class="other" type="button" data-go="2">I already have TestFlight</button>
+    </div>
+
+    <div class="flow-step" data-step="2" hidden>
+      <p class="flow-count">Step 2 of 3</p>
+      <h2 id="flow-title-2" tabindex="-1">Add Pace to TestFlight</h2>
+      <p class="say soft">This opens Pace's beta inside TestFlight.</p>
+      <div class="peek-card" aria-hidden="true">
+        <img class="app-ic" src="images/icon-512.png" alt="">
+        <div class="name"><b>Pace</b><span>Beta</span></div>
+        <span class="fake-btn pulse">Accept</span>
+        <svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg>
+        <span class="fake-btn next">Install</span>
+      </div>
+      <a class="btn btn-go btn-big" id="beta-btn" href="#" data-next="3">Open in TestFlight</a>
+      <p class="after soft" id="beta-after">Tap <strong>Accept</strong>, then <strong>Install</strong>. Then come back here.</p>
+    </div>
+
+    <div class="flow-step" data-step="3" hidden>
+      <p class="flow-count">Step 3 of 3</p>
+      <h2 id="flow-title-3" tabindex="-1">Open Pace</h2>
+      <p class="say soft">Find Pace on your Home Screen, open it and tap <strong>Create account</strong>.</p>
+      <div class="home" aria-hidden="true">
+        <div class="home-app"><img src="images/icon-512.png" alt=""><i></i>Pace</div>
+      </div>
+      <button class="btn btn-go btn-big" type="button" id="flow-done">I'm in</button>
+      <p class="after soft">The orange dot means it's the beta.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== The links. Change these lines when they change. =====
+  var TESTFLIGHT_APP = "https://apps.apple.com/app/testflight/id899247664"; // Apple's TestFlight app
+  var PACE_BETA      = "";  // Pace's public TestFlight link, e.g. https://testflight.apple.com/join/AbCd1234
+  // At launch: point PACE_BETA at Pace's App Store link.
+  var CONTACT_EMAIL  = "";  // where people reach us; the footer shows it once it's filled in
+  // Waitlist: Supabase's address and PUBLIC (anon) key only. Never a secret key.
+  // The waitlist section stays hidden until both are filled in.
+  var SUPABASE_URL      = "";  // e.g. https://xxxx.supabase.co
+  var SUPABASE_ANON_KEY = "";
+  // =============================================================
+
+  var root = document.documentElement;
+  root.classList.add("js");
+
+  // Which device? iPhone/iPad, Android, or a computer.
+  var ua = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  root.classList.add(isIOS ? "ios" : /Android/.test(ua) ? "android" : "desktop");
+
+  // Fill in the links. Until the beta link exists, its button says so instead of opening a dead page.
+  document.getElementById("testflight-btn").href = TESTFLIGHT_APP;
+  var betaBtn = document.getElementById("beta-btn");
+  if (PACE_BETA) {
+    betaBtn.href = PACE_BETA;
+  } else {
+    betaBtn.removeAttribute("href");
+    betaBtn.setAttribute("aria-disabled", "true");
+    betaBtn.textContent = "Beta link coming soon";
+    document.getElementById("beta-after").textContent = "The beta opens soon. Check back in a few days.";
+  }
+  if (CONTACT_EMAIL) {
+    var contact = document.getElementById("contact");
+    contact.href = "mailto:" + CONTACT_EMAIL;
+    contact.textContent = CONTACT_EMAIL;
+    document.getElementById("contact-wrap").hidden = false;
+  }
+
+  // Fade sections in as they scroll into view.
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    reveals.forEach(function (el) { seen.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("seen"); });
+  }
+
+  // The phone's feed loops: a second copy of the cards follows the first, so the scroll never shows a gap.
+  var feed = document.getElementById("feed");
+  feed.appendChild(feed.firstElementChild.cloneNode(true));
+
+  // ----- The three steps -----
+  // The step showing comes from the address: #join-1, #join-2 or #join-3. Each step is its own
+  // history entry, so Back always goes to the step before, and from Step 1 back to the page.
+  var flow = document.getElementById("flow");
+  var shown = 0;
+
+  function currentStep() {
+    var m = location.hash.match(/^#join-([123])$/);
+    return m ? Number(m[1]) : 0;
+  }
+  function render() {
+    var n = currentStep();
+    flow.hidden = n === 0;
+    document.body.style.overflow = n ? "hidden" : "";
+    if (n === shown) return;
+    var from = shown;
+    shown = n;
+    if (!n) return;
+    flow.setAttribute("aria-labelledby", "flow-title-" + n);
+    flow.querySelectorAll(".flow-step").forEach(function (el) {
+      var on = Number(el.dataset.step) === n;
+      el.hidden = !on;
+      el.classList.remove("enter", "enter-back");
+      if (on && from) { void el.offsetWidth; el.classList.add(n > from ? "enter" : "enter-back"); }
+    });
+    flow.querySelectorAll(".progress span").forEach(function (el, i) { el.classList.toggle("on", i < n); });
+    flow.scrollTop = 0;
+    document.getElementById("flow-title-" + n).focus({ preventScroll: true });
+  }
+  function goTo(n) {
+    // Each entry carries its step number, so Close knows how far back the page is.
+    history.pushState({ paceStep: n }, "", "#join-" + n);
+    render();
+  }
+  function closeFlow() {
+    // Back to the page itself, taking the steps out of the history.
+    var s = history.state && history.state.paceStep;
+    if (s) history.go(-s);
+    else { history.replaceState(null, "", location.pathname + location.search); render(); }
+  }
+
+  // Join Pace and Let's go always start at Step 1.
+  document.querySelectorAll(".start-link").forEach(function (a) {
+    a.addEventListener("click", function (e) { e.preventDefault(); goTo(1); });
+  });
+  // The big step buttons: at the tap, this page moves on to the next step, then the link opens.
+  // So coming back from the App Store or TestFlight shows the next step, and Back still goes one
+  // step at a time. (Moving on later, without a tap, would make browsers skip a step on Back.)
+  flow.querySelectorAll("[data-next]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!a.getAttribute("href")) { e.preventDefault(); return; }
+      goTo(Number(a.dataset.next));
+      // The link then opens as normal.
+    });
+  });
+  // Tapping the little picture (its pretend Get or Accept button) does the same as the big button.
+  flow.querySelectorAll(".flow-step").forEach(function (step) {
+    var card = step.querySelector(".peek-card"), main = step.querySelector("[data-next]");
+    if (card && main) card.addEventListener("click", function () { main.click(); });
+  });
+  flow.querySelectorAll("[data-go]").forEach(function (b) {
+    b.addEventListener("click", function () { goTo(Number(b.dataset.go)); });
+  });
+  document.getElementById("flow-back").addEventListener("click", function () { history.back(); });
+  document.getElementById("flow-close").addEventListener("click", closeFlow);
+  document.getElementById("flow-done").addEventListener("click", function () { confetti(); closeFlow(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && currentStep()) closeFlow(); });
+
+  // Opened straight at a step (say, a reload on #join-2): put the page and earlier steps underneath,
+  // so Back still walks back through them instead of leaving the site.
+  (function () {
+    var n = currentStep();
+    if (n && !(history.state && history.state.paceStep)) {
+      history.replaceState(null, "", location.pathname + location.search);
+      for (var i = 1; i <= n; i++) history.pushState({ paceStep: i }, "", "#join-" + i);
+    }
+  })();
+  window.addEventListener("popstate", render);
+  window.addEventListener("hashchange", render);
+  render();
+
+  function confetti() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var box = document.createElement("div");
+    box.className = "confetti";
+    box.setAttribute("aria-hidden", "true");
+    var colors = ["#FFD23F", "#5B2FD1", "#E8710A", "#0D9488", "#E11D74", "#1D7FE0"];
+    for (var i = 0; i < 70; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--x", (Math.random() * 160 - 80) + "px");
+      p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      p.style.setProperty("--t", (1.4 + Math.random() * 1.2) + "s");
+      p.style.animationDelay = Math.random() * 0.25 + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 3200);
+  }
+
+  // ----- Waitlist (only once it's connected) -----
+  if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+    document.getElementById("waitlist").hidden = false;
+    var form = document.getElementById("wait-form"), input = document.getElementById("email"), msg = document.getElementById("form-msg");
+    var sending = false;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (sending) return;
+      var email = input.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        input.setAttribute("aria-invalid", "true");
+        msg.className = "form-msg bad";
+        msg.textContent = "That email doesn't look right. Check it and try again.";
+        input.focus();
+        return;
+      }
+      input.removeAttribute("aria-invalid");
+      msg.className = "form-msg soft";
+      msg.textContent = "Saving…";
+      sending = true;
+      fetch(SUPABASE_URL + "/rest/v1/waitlist", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({ email: email })
+      }).then(function (res) {
+        // 409 means the email is already on the list, which is fine.
+        if (!res.ok && res.status !== 409) throw new Error("Waitlist error " + res.status);
+        form.hidden = true;
+        document.getElementById("wait-done").hidden = false;
+      }).catch(function () {
+        msg.className = "form-msg bad";
+        msg.textContent = "Something went wrong. Please try again in a minute.";
+      }).then(function () { sending = false; });
+    });
+  }
+</script>
+</body>
+</html>
