@@ -126,8 +126,8 @@
   html.js .uses .use:nth-child(2) { transition-delay: .08s; }
   html.js .uses .use:nth-child(3) { transition-delay: .16s; }
 
-  /* 3. See it: a live phone showing Explore, with a ticket floating beside it */
-  .showcase { position: relative; display: flex; justify-content: center; padding: 8px 0 44px; }
+  /* 3. See it: a live phone showing Explore */
+  .showcase { position: relative; display: flex; justify-content: center; padding: 8px 0 20px; }
   .phone {
     width: min(282px, 74vw); aspect-ratio: 9 / 19; border-radius: 42px; padding: 9px;
     background: #1b1424; box-shadow: 0 24px 60px rgba(39,24,63,.28);
@@ -175,16 +175,6 @@
   .m-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
   .m-price { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
   .m-join { font-size: 9.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: #5B2FD1; color: #fff; }
-  .ticket {
-    position: absolute; right: 0; bottom: -18px; width: 160px; padding: 12px 14px; border-radius: 18px;
-    background: var(--card); color: var(--ink); box-shadow: 0 16px 36px rgba(39,24,63,.22);
-    transform: rotate(4deg); animation: float 3.2s ease-in-out infinite alternate;
-  }
-  @keyframes float { from { transform: rotate(4deg) translateY(0); } to { transform: rotate(2deg) translateY(-8px); } }
-  .ticket small { display: block; font-size: 11px; font-weight: 600; color: var(--soft); text-transform: uppercase; letter-spacing: .06em; }
-  .ticket b { display: block; font-size: 14px; margin: 2px 0 8px; line-height: 1.2; }
-  .ticket .in { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--beginner); }
-  .ticket .in svg { width: 18px; height: 18px; }
   .showcase-cap { text-align: center; margin-top: 4px; }
 
   /* 4. How it works */
@@ -301,8 +291,7 @@
     main, footer { max-width: 760px; }
     .uses { grid-template-columns: repeat(3, 1fr); }
     .use { flex-direction: column; align-items: flex-start; }
-    .ticket { right: 12%; }
-  }
+    }
 </style>
 </head>
 <body>
@@ -412,11 +401,6 @@
             </div>
           </div></div>
         </div>
-      </div>
-      <div class="ticket" aria-hidden="true">
-        <small>Your ticket</small>
-        <b>Sunset pickup hoops</b>
-        <span class="in"><svg><use href="#i-check"/></svg>Checked in</span>
       </div>
     </div>
     <p class="showcase-cap soft reveal">Real things, near you, this week.</p>
