@@ -6,9 +6,8 @@
 <title>Pace: find people to get out and do things with</title>
 <meta name="claude:search" content="Landing page for Pace, an iPhone app for finding people to do things with, like pickup games, group rides and coffee walks. Visitors read a short intro, see a scrolling preview of activity cards, then tap Join Pace for three simple steps to install the beta through TestFlight. Bright yellow and purple, mobile first.">
 <meta name="description" content="What's your pace? Get out and do things with friends, old and new. Coffee walks, pickup games, group rides, pottery. Come as you are.">
-<meta name="theme-color" content="#F1F7F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171122" media="(prefers-color-scheme: dark)">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F1F7F4">
+<meta name="color-scheme" content="light only">
 
 <!-- How the link looks when it's sent in iMessage. These need the page's full web address. -->
 <meta property="og:title" content="What's your pace?">
@@ -27,19 +26,13 @@
   @font-face { font-family: "General Sans"; src: url("fonts/GeneralSans-Semibold.otf") format("opentype"); font-weight: 600; font-display: swap; }
   @font-face { font-family: "General Sans"; src: url("fonts/GeneralSans-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
 
-  /* The app's colors (Pace/Components/Theme.swift), light and dark. */
+  /* The app's colors (Pace/Components/Theme.swift), light theme only. */
   :root {
     --bg: #F1F7F4; --card: #FFFFFF; --ink: #27183F; --soft: #5D5272; --line: #D5E2DC;
     --go: #5B2FD1; --go-text: #FFFFFF; --pop: #FFD23F; --pop-ink: #27183F;
     --pickup: #E8710A; --rides: #0D9488; --classes: #6D3FF0; --socials: #E11D74;
     --beginner: #12805A;
     --pad: 20px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #171122; --card: #221A31; --ink: #F3EFFB; --soft: #BBB0CF; --line: #3A2F4F;
-      --go: #B9A0FF; --go-text: #1D1230; --beginner: #4FD1A0;
-    }
   }
 
   * { box-sizing: border-box; }
@@ -96,12 +89,6 @@
     background: linear-gradient(135deg, #FFD23F, #FFB13F); color: var(--pop-ink);
     border-radius: 26px; padding: 24px 22px 22px; position: relative; overflow: hidden;
   }
-  .hero::after { /* a soft light that slowly drifts across */
-    content: ""; position: absolute; inset: -40% -60%; pointer-events: none;
-    background: radial-gradient(closest-side, rgba(255,255,255,.45), transparent 70%);
-    animation: glow 9s ease-in-out infinite alternate;
-  }
-  @keyframes glow { from { transform: translate(-25%, -10%); } to { transform: translate(25%, 10%); } }
   .hero > * { position: relative; z-index: 1; }
   .hero h1 { font-size: 52px; font-weight: 700; margin-bottom: 10px; }
   .hero p { font-size: 17px; margin-bottom: 22px; max-width: 30em; }
