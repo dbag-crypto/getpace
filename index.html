@@ -141,7 +141,7 @@
   /* The header stays put at the top, like Explore; the cards scroll up under it. */
   .m-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: 36px 10px 8px; background: linear-gradient(#F1F7F4 85%, rgba(241,247,244,0)); }
   /* Two identical sets of cards scroll up forever; moving by exactly one set makes the loop seamless. */
-  .feed { position: absolute; left: 10px; right: 10px; top: 180px; animation: feed 34s linear infinite; }
+  .feed { will-change: transform; position: absolute; left: 10px; right: 10px; top: 180px; animation: feed 34s linear infinite; }
   @keyframes feed { from { transform: translateY(0); } to { transform: translateY(-50%); } }
   .m-head {
     background: linear-gradient(135deg, #FFD23F, #FFB13F); border-radius: 16px; padding: 12px; position: relative;
@@ -162,11 +162,11 @@
   .m-tabs svg { display: block; width: 15px; height: 15px; margin: 0 auto 1px; }
   .m-tabs .on { background: #EBE4FA; color: #5B2FD1; }
   /* The pages inside the phones */
-  .m-page { position: absolute; inset: 0; padding: 42px 12px 0; }
-  .m-page h4 { margin: 0 0 9px; font-size: 22px; line-height: 1.1; letter-spacing: -.02em; }
+  .m-fixed { padding: 42px 12px 8px; }
+  .m-fixed h4 { margin: 0 0 9px; font-size: 22px; line-height: 1.1; letter-spacing: -.02em; }
   .m-label { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #5B2FD1; color: #fff; font-size: 10px; font-weight: 600; }
-  .m-day { margin: 9px 0 5px; font-size: 10.5px; font-weight: 500; color: #5D5272; }
-  .m-groups { display: flex; gap: 8px; margin: 8px -12px 12px 0; overflow: hidden; }
+  .m-day { margin: 0; padding: 5px 0; font-size: 10.5px; font-weight: 500; color: #5D5272; }
+  .m-groups { display: flex; gap: 8px; margin: 8px -12px 10px 0; overflow: hidden; }
   .m-groups div {
     flex: none; width: 118px; height: 84px; border-radius: 18px; padding: 11px; display: flex; flex-direction: column; justify-content: space-between;
     color: #fff; font-size: 13.5px; font-weight: 700; line-height: 1.1; background: linear-gradient(135deg, var(--c), var(--d));
@@ -178,7 +178,7 @@
   .m-item em { font-style: normal; font-weight: 600; color: var(--c); }
   .m-join.m-ticket { background: #fff; color: #27183F; box-shadow: inset 0 0 0 1.5px #D9CFEE; }
   .m-nav { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 11px; font-weight: 600; color: #5B2FD1; }
-  .m-post { padding: 10px; margin-top: 8px; border-radius: 14px; background: #fff; font-size: 10.5px; line-height: 1.35; }
+  .m-post { padding: 10px; margin-bottom: 8px; border-radius: 14px; background: #fff; font-size: 10.5px; line-height: 1.35; }
   .m-who { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 9px; color: #5D5272; }
   .m-who b { display: block; font-size: 11px; color: #27183F; line-height: 1.2; }
   .m-pics { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 52px 52px; gap: 3px; margin: 7px 0; border-radius: 10px; overflow: hidden; }
@@ -196,6 +196,7 @@
   .n-row .tile { border-radius: 10px; }
   .n-row .tile svg { width: 18px; height: 18px; }
   .n-page { background: #fff; }
+  .screen:has(.n-page) { background: #fff; }
 
   /* 4. Homies and circles */
   .people { display: grid; gap: 24px; }
@@ -476,16 +477,25 @@
       <li>
         <div class="phone" role="img" aria-label="The My Loop page, with your groups on top and what your groups and homies have coming up below."><div class="screen" aria-hidden="true">
           <div class="island"></div>
-          <div class="m-page"><h4>My Loop</h4>
+          <div class="m-top m-fixed"><h4>My Loop</h4>
             <span class="m-label">Your Groups</span>
             <div class="m-groups"><div style="--c:#E8710A;--d:#A84600"><svg><use href="#i-ball"/></svg>Tuesday Hoops</div><div style="--c:#12A594;--d:#0A6B61"><svg><use href="#i-bike"/></svg>Coffee Riders</div></div>
             <span class="m-label">Coming Up</span>
+          </div>
+          <div class="feed" style="top: 238px"><div class="feed-set">
             <p class="m-day">Today</p>
             <div class="m-item" style="--c:#5B2FD1"><div><em>Sam and Theo are going</em><b>Canal walk</b>5:30 PM</div><span class="m-join">I'm In</span></div>
             <div class="m-item" style="--c:#A84600"><div><em>Tuesday Hoops</em><b>Full-court run</b>7:00 PM</div><span class="m-join m-ticket">Ticket</span></div>
             <p class="m-day">Tomorrow</p>
             <div class="m-item" style="--c:#0A6B61"><div><em>Coffee Riders</em><b>Easy ride and coffee</b>8:00 AM</div><span class="m-join">I'm In</span></div>
-          </div>
+              <div class="m-item" style="--c:#5B2FD1"><div><em>Priya is hosting</em><b>Pottery night</b>7:00 PM</div><span class="m-join">I'm In</span></div>
+              <p class="m-day">Wednesday</p>
+              <div class="m-item" style="--c:#E11D74"><div><em>Book Swap</em><b>Bring one, take one</b>6:30 PM</div><span class="m-join m-ticket">Ticket</span></div>
+              <div class="m-item" style="--c:#5B2FD1"><div><em>Jordan and Maya are going</em><b>Sunset pickup hoops</b>7:15 PM</div><span class="m-join">I'm In</span></div>
+              <p class="m-day">Saturday</p>
+              <div class="m-item" style="--c:#0A6B61"><div><em>Coffee Riders</em><b>Saturday coffee ride</b>8:00 AM</div><span class="m-join m-ticket">Ticket</span></div>
+              <div class="m-item" style="--c:#5B2FD1"><div><em>Leo is hosting</em><b>Tailgate</b>12:00 PM</div><span class="m-join">I'm In</span></div>
+          </div></div>
           <div class="m-tabs"><span><svg><use href="#i-home"/></svg>Home</span><span class="on"><svg><use href="#i-people"/></svg>My Loop</span><span><svg><use href="#i-list"/></svg>Plans</span><span><svg><use href="#i-me"/></svg>Profile</span></div>
         </div></div>
         <h3>Keep up with your people</h3>
@@ -494,15 +504,18 @@
       <li>
         <div class="phone" role="img" aria-label="A group called Coffee Riders, with a post with photos and a poll about where to ride next."><div class="screen" aria-hidden="true">
           <div class="island"></div>
-          <div class="m-page"><div class="m-nav"><span>‹ Back</span><span>•••</span></div>
+          <div class="m-top m-fixed"><div class="m-nav"><span>‹ Back</span><span>•••</span></div>
             <h4 style="color:#0A6B61;margin-bottom:2px">Coffee Riders</h4><p class="m-day" style="margin:0">12 members</p>
-            <div class="m-seg"><span>Upcoming</span><span class="on">Community</span><span>Photos</span></div>
+            <div class="m-seg"><span>Upcoming</span><span class="on">Community</span><span>Photos</span></div></div>
+          <div class="feed" style="top: 164px"><div class="feed-set">
             <div class="m-post"><div class="m-who"><span class="av" style="--a:#8FE3CF">T</span><div><b>Theo</b>2 hours ago</div></div>Best turnout yet. Thanks for coming out in the cold!
               <div class="m-pics"><svg style="--s:#FFC896;--h:#C9613A;--g:#7C3226"><use href="#i-hills"/></svg><svg style="--s:#A9DBFF;--h:#3F9C72;--g:#1F5E45"><use href="#i-hills"/></svg><svg style="--s:#CDB8FF;--h:#5D4A9E;--g:#2F2560"><use href="#i-hills"/></svg></div>
               <div class="m-likes"><span><svg><use href="#i-heart"/></svg>9</span><span>3 comments</span></div></div>
             <div class="m-post"><div class="m-who"><span class="av" style="--a:#FFD23F">M</span><div><b>Maya</b>Yesterday</div></div><strong>Where should we ride next week?</strong>
               <div class="m-vote" style="--w:64%"><span>Canal path</span><span>7</span></div><div class="m-vote" style="--w:36%"><span>Hill loop</span><span>4</span></div></div>
-          </div>
+            <div class="m-post"><div class="m-who"><span class="av" style="--a:#C6E86A">J</span><div><b>Jordan</b>Friday</div></div>Found a pair of gray gloves by the coffee stop. Yours?<div style="height:6px"></div><div class="m-likes"><span><svg><use href="#i-heart"/></svg>4</span><span>2 comments</span></div></div>
+            <div class="m-post"><div class="m-who"><span class="av" style="--a:#FFB3D1">N</span><div><b>Nia</b>Thursday</div></div>First ride with this group and I'm hooked.<div class="m-pics"><svg style="--s:#FFDf8F;--h:#B9832B;--g:#6B4712"><use href="#i-hills"/></svg><svg style="--s:#8FE3CF;--h:#0D7A6E;--g:#07463F"><use href="#i-hills"/></svg><svg style="--s:#8FBDEB;--h:#2F5E92;--g:#1C3859"><use href="#i-hills"/></svg></div><div class="m-likes"><span><svg><use href="#i-heart"/></svg>12</span><span>5 comments</span></div></div>
+          </div></div>
         </div></div>
         <h3>Run your own group</h3>
         <p class="soft">Plan together, post photos and take a poll. Only members see the posts.</p>
@@ -510,7 +523,8 @@
       <li>
         <div class="phone" role="img" aria-label="The notifications list, with a group invite, a homie request and a reminder."><div class="screen" aria-hidden="true">
           <div class="island"></div>
-          <div class="m-page n-page"><div class="m-nav"><span>‹ Back</span><span>Delete All</span></div><h4>Notifications</h4>
+          <div class="m-top m-fixed n-page"><div class="m-nav"><span>‹ Back</span><span>Delete All</span></div><h4>Notifications</h4></div>
+          <div class="feed" style="top: 98px"><div class="feed-set">
             <div class="n-row"><i></i><span class="av" style="--a:#B9A6FF">P</span><div><b>Priya invited you to Book Swap</b></div><span>4m</span></div>
             <div class="n-row"><i></i><span class="av" style="--a:#FFD23F">M</span><div><b>Maya wants to be homies</b></div><span>1h</span></div>
             <div class="n-row"><i></i><span class="av" style="--a:#C6E86A">J</span><div><b>Jordan is going to Sunset pickup hoops</b></div><span>3h</span></div>
@@ -518,7 +532,11 @@
             <div class="n-row read"><i></i><span class="tile" style="--c:#0D9488;color:#fff"><svg><use href="#i-bike"/></svg></span><div><b>New activity in Coffee Riders</b>Easy ride and coffee</div><span>Sat</span></div>
             <div class="n-row read"><i></i><span class="av" style="--a:#FF9F8A">S</span><div><b>Sam commented</b>Who's bringing the frisbee?</div><span>Fri</span></div>
             <div class="n-row read"><i></i><span class="av" style="--a:#8FE3CF">T</span><div><b>Theo is hosting</b>Trivia at the corner spot</div><span>Thu</span></div>
-          </div>
+            <div class="n-row read"><i></i><span class="tile" style="--c:#E8710A;color:#fff"><svg><use href="#i-ball"/></svg></span><div><b>5 new posts in Tuesday Hoops</b></div><span>Wed</span></div>
+            <div class="n-row read"><i></i><span class="av" style="--a:#9BD6FF">K</span><div><b>Kai is going to Sunday coffee walk</b></div><span>Dec 21</span></div>
+            <div class="n-row read"><i></i><span class="tile" style="--c:#FFC21A;color:#27183F"><svg><use href="#i-cal"/></svg></span><div><b>Today: Wheel-throwing night</b>7:00 PM</div><span>Dec 20</span></div>
+            <div class="n-row read"><i></i><span class="av" style="--a:#FFC27A">L</span><div><b>Leo invited you to Sunday Park Crew</b></div><span>Dec 19</span></div>
+          </div></div>
         </div></div>
         <h3>Get the invite</h3>
         <p class="soft">Group invites, homie requests and reminders all land in one place.</p>
@@ -668,9 +686,13 @@
     reveals.forEach(function (el) { el.classList.add("seen"); });
   }
 
-  // The phone's feed loops: a second copy of the cards follows the first, so the scroll never shows a gap.
-  var feed = document.getElementById("feed");
-  feed.appendChild(feed.firstElementChild.cloneNode(true));
+  // Each phone's list loops: a second copy follows the first, so the scroll never shows a gap.
+  // They all move at the same pace, however long the list is.
+  document.querySelectorAll(".feed").forEach(function (feed) {
+    var set = feed.firstElementChild;
+    feed.style.animationDuration = set.offsetHeight / 27 + "s";
+    feed.appendChild(set.cloneNode(true));
+  });
 
   // The four phones: the buttons move to one, and light up as you swipe.
   var tour = document.getElementById("tour");
