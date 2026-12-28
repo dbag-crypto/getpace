@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pace: find people to get out and do things with</title>
-<meta name="claude:search" content="Landing page for Pace, an iPhone app for finding people to do things with, like pickup games, group rides and coffee walks. Visitors read a short intro, see a scrolling preview of activity cards, then tap Join Pace for three simple steps to install the beta through TestFlight. Bright yellow and purple, mobile first.">
+<meta name="claude:search" content="Landing page for Pace, an iPhone app for finding people to do things with, like pickup games, group rides and coffee walks. Visitors read a short intro, swipe through four app screens (Home, My Loop, a group and notifications), read about homies and circles, then tap Join Pace for three simple steps to install the beta through TestFlight. Bright yellow and purple, mobile first.">
 <meta name="description" content="What's your pace? Get out and do things with friends, old and new. Coffee walks, pickup games, group rides, pottery. Come as you are.">
 <meta name="theme-color" content="#F1F7F4">
 <meta name="color-scheme" content="light only">
@@ -13,8 +13,8 @@
 <meta property="og:title" content="What's your pace?">
 <meta property="og:description" content="Get out and do things with friends, old and new. Coffee walks, pickup games, group rides, pottery. Come as you are.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://dbag-crypto.github.io/getpace/">
-<meta property="og:image" content="https://dbag-crypto.github.io/getpace/images/icon-512.png">
+<meta property="og:url" content="https://getpacesocial.com/">
+<meta property="og:image" content="https://getpacesocial.com/images/icon-512.png">
 
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
@@ -113,11 +113,25 @@
   html.js .uses .use:nth-child(2) { transition-delay: .08s; }
   html.js .uses .use:nth-child(3) { transition-delay: .16s; }
 
-  /* 3. See it: a live phone showing Explore */
-  .showcase { position: relative; display: flex; justify-content: center; padding: 8px 0 20px; }
+  /* 3. See it: four phones showing the app. Swipe on a phone, side by side on a computer. */
+  .tour-nav { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tour-nav button {
+    flex: 1 1 auto; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card);
+    color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .tour-nav button[aria-current="true"] { background: var(--go); border-color: var(--go); color: var(--go-text); }
+  .tour-nav button:focus-visible, .tour:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; }
+  .tour {
+    list-style: none; display: flex; gap: 20px; margin: 0 calc(50% - 50vw); padding: 8px calc(50vw - 132px) 4px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .tour::-webkit-scrollbar { display: none; }
+  .tour > li { flex: none; width: 264px; scroll-snap-align: center; text-align: center; }
+  .tour h3 { margin-top: 24px; }
+  .tour li > p { margin-top: 4px; font-size: 16px; line-height: 1.4; }
   .phone {
-    width: min(282px, 74vw); aspect-ratio: 9 / 19; border-radius: 42px; padding: 9px;
-    background: #1b1424; box-shadow: 0 24px 60px rgba(39,24,63,.28);
+    width: 264px; height: 557px; border-radius: 42px; padding: 9px; text-align: left;
+    background: #1b1424; box-shadow: 0 16px 34px rgba(39,24,63,.24);
   }
   .screen {
     position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #F1F7F4;
@@ -127,11 +141,75 @@
   /* The header stays put at the top, like Explore; the cards scroll up under it. */
   .m-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: 36px 10px 8px; background: linear-gradient(#F1F7F4 85%, rgba(241,247,244,0)); }
   /* Two identical sets of cards scroll up forever; moving by exactly one set makes the loop seamless. */
-  .feed { position: absolute; left: 10px; right: 10px; top: 118px; animation: feed 34s linear infinite; }
+  .feed { position: absolute; left: 10px; right: 10px; top: 180px; animation: feed 34s linear infinite; }
   @keyframes feed { from { transform: translateY(0); } to { transform: translateY(-50%); } }
   .m-head {
-    background: linear-gradient(135deg, #FFD23F, #FFB13F); border-radius: 16px; padding: 12px;
+    background: linear-gradient(135deg, #FFD23F, #FFB13F); border-radius: 16px; padding: 12px; position: relative;
   }
+  .m-head span { max-width: 165px; }
+  .m-bell { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .m-bell svg { width: 16px; height: 16px; }
+  .m-bell i, .n-row > i { width: 7px; height: 7px; border-radius: 50%; background: #D92D20; }
+  .m-bell i { position: absolute; top: 5px; right: 6px; box-shadow: 0 0 0 1.5px #fff; }
+  .m-seg { display: flex; margin-top: 8px; padding: 3px; border-radius: 999px; background: #E0EAE5; font-size: 10px; font-weight: 600; text-align: center; }
+  .m-seg span { flex: 1; padding: 5px 0; border-radius: 999px; }
+  .m-seg .on { background: #fff; }
+  .m-tabs {
+    position: absolute; left: 10px; right: 10px; bottom: 12px; z-index: 2; display: flex; padding: 3px; border-radius: 999px;
+    background: #fff; box-shadow: 0 6px 18px rgba(39,24,63,.16); font-size: 8px; font-weight: 600; color: #5D5272; text-align: center;
+  }
+  .m-tabs span { flex: 1; padding: 5px 0 4px; border-radius: 999px; }
+  .m-tabs svg { display: block; width: 15px; height: 15px; margin: 0 auto 1px; }
+  .m-tabs .on { background: #EBE4FA; color: #5B2FD1; }
+  /* The pages inside the phones */
+  .m-page { position: absolute; inset: 0; padding: 42px 12px 0; }
+  .m-page h4 { margin: 0 0 9px; font-size: 22px; line-height: 1.1; letter-spacing: -.02em; }
+  .m-label { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #5B2FD1; color: #fff; font-size: 10px; font-weight: 600; }
+  .m-day { margin: 9px 0 5px; font-size: 10.5px; font-weight: 500; color: #5D5272; }
+  .m-groups { display: flex; gap: 8px; margin: 8px -12px 12px 0; overflow: hidden; }
+  .m-groups div {
+    flex: none; width: 118px; height: 84px; border-radius: 18px; padding: 11px; display: flex; flex-direction: column; justify-content: space-between;
+    color: #fff; font-size: 13.5px; font-weight: 700; line-height: 1.1; background: linear-gradient(135deg, var(--c), var(--d));
+  }
+  .m-groups svg { width: 22px; height: 22px; }
+  .m-item { display: flex; align-items: center; gap: 8px; padding: 9px 10px; margin-bottom: 6px; border-radius: 14px; background: #fff; font-size: 9.5px; color: #5D5272; }
+  .m-item div { flex: 1; }
+  .m-item b { display: block; font-size: 12px; color: #27183F; line-height: 1.25; }
+  .m-item em { font-style: normal; font-weight: 600; color: var(--c); }
+  .m-join.m-ticket { background: #fff; color: #27183F; box-shadow: inset 0 0 0 1.5px #D9CFEE; }
+  .m-nav { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 11px; font-weight: 600; color: #5B2FD1; }
+  .m-post { padding: 10px; margin-top: 8px; border-radius: 14px; background: #fff; font-size: 10.5px; line-height: 1.35; }
+  .m-who { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 9px; color: #5D5272; }
+  .m-who b { display: block; font-size: 11px; color: #27183F; line-height: 1.2; }
+  .m-pics { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 52px 52px; gap: 3px; margin: 7px 0; border-radius: 10px; overflow: hidden; }
+  .m-pics svg { width: 100%; height: 100%; display: block; }
+  .m-pics svg:first-child { grid-row: span 2; }
+  .m-likes { display: flex; gap: 10px; font-size: 9px; font-weight: 600; color: #5D5272; }
+  .m-likes span { display: flex; align-items: center; gap: 3px; }
+  .m-likes svg { width: 10px; height: 10px; }
+  .m-vote { display: flex; justify-content: space-between; margin-top: 5px; padding: 6px 9px; border-radius: 8px; font-size: 10px; font-weight: 600; background: linear-gradient(90deg, #CDBFF0 var(--w), #F0EBFA var(--w)); }
+  .n-row { display: grid; grid-template-columns: 7px 32px 1fr auto; gap: 7px; align-items: center; padding: 10px 0; border-bottom: 1px solid #D5E2DC; font-size: 9.5px; line-height: 1.3; color: #5D5272; }
+  .n-row b { display: block; font-size: 11px; color: #27183F; }
+  .n-row.read b { font-weight: 400; color: #5D5272; }
+  .n-row.read > i { background: none; }
+  .n-row .av, .n-row .tile { width: 32px; height: 32px; font-size: 12px; }
+  .n-row .tile { border-radius: 10px; }
+  .n-row .tile svg { width: 18px; height: 18px; }
+  .n-page { background: #fff; }
+
+  /* 4. Homies and circles */
+  .people { display: grid; gap: 24px; }
+  .postto { padding: 18px; border-radius: 22px; background: var(--card); box-shadow: 0 14px 36px rgba(39,24,63,.1); }
+  .postto > b { display: block; margin-bottom: 6px; font-size: 19px; }
+  .postto div { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--line); font-weight: 600; }
+  .postto div > span:first-of-type { flex: 1; }
+  .postto .m-faces .av { width: 30px; height: 30px; font-size: 13px; margin-left: -9px; border-width: 2px; }
+  .postto .m-faces .av:first-child { margin-left: 0; }
+  .postto > div > svg { flex: none; width: 24px; height: 24px; color: var(--line); }
+  .postto .on > svg { color: var(--go); }
+  .facts { margin: 0; display: grid; gap: 18px; align-content: center; }
+  .facts dt { font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+  .facts dd { margin: 2px 0 0; color: var(--soft); }
   .m-head b { display: block; font-size: 22px; letter-spacing: -.02em; }
   .m-head span { font-size: 10.5px; line-height: 1.3; display: block; margin-top: 3px; }
   /* A copy of the app's Explore card (ActivityCard in BrowseView.swift), at about 62% size. */
@@ -162,9 +240,8 @@
   .m-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; }
   .m-price { font-size: 13.5px; font-weight: 700; letter-spacing: -.01em; }
   .m-join { font-size: 9.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; background: #5B2FD1; color: #fff; }
-  .showcase-cap { text-align: center; margin-top: 4px; }
 
-  /* 4. How it works */
+  /* 5. How it works */
   .steps { list-style: none; margin: 0; padding: 0; display: grid; }
   .steps li { display: flex; gap: 14px; padding: 0 0 20px; position: relative; }
   .steps li:not(:last-child)::before {
@@ -174,7 +251,7 @@
   .steps h3 { padding-top: 4px; }
   .steps p { margin-top: 3px; }
 
-  /* 5. The last nudge */
+  /* 6. The last nudge */
   .ready {
     text-align: center; padding: 28px 22px 24px; border-radius: 26px;
     background: color-mix(in srgb, var(--go) 12%, var(--card)); border: 1.5px solid color-mix(in srgb, var(--go) 35%, transparent);
@@ -263,7 +340,14 @@
     main, footer { max-width: 760px; }
     .uses { grid-template-columns: repeat(3, 1fr); }
     .use { flex-direction: column; align-items: flex-start; }
-    }
+    .people { grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  }
+  /* Wide enough for all four phones: no swiping needed. */
+  @media (min-width: 1180px) {
+    .tour-nav { display: none; }
+    .tour { width: 1116px; margin-left: calc(50% - 558px); margin-right: 0; padding: 8px 0 4px; overflow: visible; }
+    #see-title { text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -278,6 +362,14 @@
   <symbol id="i-ticket" viewBox="0 0 24 24" class="ic"><path d="M3.5 7h17v3a2 2 0 0 0 0 4v3h-17v-3a2 2 0 0 0 0-4z"/><path d="M14.5 7v10" stroke-dasharray="1.5 2.2"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.8L16.2 9.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24" class="ic"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" class="ic"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" class="ic"><path d="M4 11 12 4l8 7v9h-5.5v-5.5h-5V20H4z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24" class="ic"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1.5a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5V20M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 13.8a5 5 0 0 1 3.5 4.7V20"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" class="ic"><path d="m4 6 1.3 1.3L7.5 5M4 12l1.3 1.3L7.5 11M4 18l1.3 1.3L7.5 17M11.5 6.5H20M11.5 12.5H20M11.5 18.5H20"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.8a6.5 6.5 0 0 1 11 0"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" class="ic"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 20.5S3.5 15.5 3.5 9.3A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.4c0 6.2-8.5 11.2-8.5 11.2z"/></symbol>
+  <symbol id="i-hills" viewBox="0 0 120 100" preserveAspectRatio="xMidYMid slice"><path fill="var(--s)" d="M0 0h120v100H0z"/><circle cx="82" cy="30" r="11" fill="#fff" opacity=".85"/><path fill="var(--h)" d="M0 62c22-20 40-14 60 0s42 10 60-8v46H0z"/><path fill="var(--g)" d="M0 82c30-14 52-8 76 0 18 6 32 4 44-2v20H0z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" class="ic"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -317,14 +409,18 @@
     </div>
   </section>
 
-  <!-- 3. See it in the app -->
+  <!-- 3. See it in the app: the names, faces and plans are made up -->
   <section aria-labelledby="see-title">
     <h2 id="see-title" class="reveal">See what's happening</h2>
-    <div class="showcase reveal">
-      <div class="phone" role="img" aria-label="The Pace app showing activities nearby: a pickup basketball game, a coffee ride, a pottery night, a coffee walk and a dawn hill ride.">
-        <div class="screen" aria-hidden="true">
+    <div class="tour-nav reveal" role="group" aria-label="App screens">
+      <button type="button" aria-current="true">Home</button><button type="button">My Loop</button><button type="button">Groups</button><button type="button">Invites</button>
+    </div>
+    <ul class="tour" id="tour" tabindex="0" aria-label="App screens">
+      <li>
+        <div class="phone" role="img" aria-label="Pace's Home page, with a bell for notifications, a switch between Activities and Groups, and activities nearby such as pickup basketball and a coffee ride."><div class="screen" aria-hidden="true">
           <div class="island"></div>
-          <div class="m-top"><div class="m-head"><b>Pace</b><span>What's your pace? Find people to get out and do things with.</span></div></div>
+          <div class="m-top"><div class="m-head"><b>Pace</b><span>What's your pace? Get out and do things with friends, old and new.</span><div class="m-bell"><svg><use href="#i-bell"/></svg><i></i></div></div>
+            <div class="m-seg"><span class="on">Activities</span><span>Groups</span></div></div>
           <div class="feed" id="feed"><div class="feed-set">
             <div class="m-card" style="--c:#E8710A">
               <div class="m-row"><span class="tile"><svg><use href="#i-ball"/></svg></span>
@@ -372,23 +468,93 @@
               <div class="m-foot"><span class="m-price">Free</span><span class="m-join">I'm In</span></div>
             </div>
           </div></div>
-        </div>
-      </div>
-    </div>
-    <p class="showcase-cap soft reveal">Real things, near you.</p>
+          <div class="m-tabs"><span class="on"><svg><use href="#i-home"/></svg>Home</span><span><svg><use href="#i-people"/></svg>My Loop</span><span><svg><use href="#i-list"/></svg>Plans</span><span><svg><use href="#i-me"/></svg>Profile</span></div>
+        </div></div>
+        <h3>Find something to do</h3>
+        <p class="soft">Browse activities near you, or find a group that does your thing.</p>
+      </li>
+      <li>
+        <div class="phone" role="img" aria-label="The My Loop page, with your groups on top and what your groups and homies have coming up below."><div class="screen" aria-hidden="true">
+          <div class="island"></div>
+          <div class="m-page"><h4>My Loop</h4>
+            <span class="m-label">Your Groups</span>
+            <div class="m-groups"><div style="--c:#E8710A;--d:#A84600"><svg><use href="#i-ball"/></svg>Tuesday Hoops</div><div style="--c:#12A594;--d:#0A6B61"><svg><use href="#i-bike"/></svg>Coffee Riders</div></div>
+            <span class="m-label">Coming Up</span>
+            <p class="m-day">Today</p>
+            <div class="m-item" style="--c:#5B2FD1"><div><em>Sam and Theo are going</em><b>Canal walk</b>5:30 PM</div><span class="m-join">I'm In</span></div>
+            <div class="m-item" style="--c:#A84600"><div><em>Tuesday Hoops</em><b>Full-court run</b>7:00 PM</div><span class="m-join m-ticket">Ticket</span></div>
+            <p class="m-day">Tomorrow</p>
+            <div class="m-item" style="--c:#0A6B61"><div><em>Coffee Riders</em><b>Easy ride and coffee</b>8:00 AM</div><span class="m-join">I'm In</span></div>
+          </div>
+          <div class="m-tabs"><span><svg><use href="#i-home"/></svg>Home</span><span class="on"><svg><use href="#i-people"/></svg>My Loop</span><span><svg><use href="#i-list"/></svg>Plans</span><span><svg><use href="#i-me"/></svg>Profile</span></div>
+        </div></div>
+        <h3>Keep up with your people</h3>
+        <p class="soft">See what your homies and groups have coming up, day by day.</p>
+      </li>
+      <li>
+        <div class="phone" role="img" aria-label="A group called Coffee Riders, with a post with photos and a poll about where to ride next."><div class="screen" aria-hidden="true">
+          <div class="island"></div>
+          <div class="m-page"><div class="m-nav"><span>‹ Back</span><span>•••</span></div>
+            <h4 style="color:#0A6B61;margin-bottom:2px">Coffee Riders</h4><p class="m-day" style="margin:0">12 members</p>
+            <div class="m-seg"><span>Upcoming</span><span class="on">Community</span><span>Photos</span></div>
+            <div class="m-post"><div class="m-who"><span class="av" style="--a:#8FE3CF">T</span><div><b>Theo</b>2 hours ago</div></div>Best turnout yet. Thanks for coming out in the cold!
+              <div class="m-pics"><svg style="--s:#FFC896;--h:#C9613A;--g:#7C3226"><use href="#i-hills"/></svg><svg style="--s:#A9DBFF;--h:#3F9C72;--g:#1F5E45"><use href="#i-hills"/></svg><svg style="--s:#CDB8FF;--h:#5D4A9E;--g:#2F2560"><use href="#i-hills"/></svg></div>
+              <div class="m-likes"><span><svg><use href="#i-heart"/></svg>9</span><span>3 comments</span></div></div>
+            <div class="m-post"><div class="m-who"><span class="av" style="--a:#FFD23F">M</span><div><b>Maya</b>Yesterday</div></div><strong>Where should we ride next week?</strong>
+              <div class="m-vote" style="--w:64%"><span>Canal path</span><span>7</span></div><div class="m-vote" style="--w:36%"><span>Hill loop</span><span>4</span></div></div>
+          </div>
+        </div></div>
+        <h3>Run your own group</h3>
+        <p class="soft">Plan together, post photos and take a poll. Only members see the posts.</p>
+      </li>
+      <li>
+        <div class="phone" role="img" aria-label="The notifications list, with a group invite, a homie request and a reminder."><div class="screen" aria-hidden="true">
+          <div class="island"></div>
+          <div class="m-page n-page"><div class="m-nav"><span>‹ Back</span><span>Delete All</span></div><h4>Notifications</h4>
+            <div class="n-row"><i></i><span class="av" style="--a:#B9A6FF">P</span><div><b>Priya invited you to Book Swap</b></div><span>4m</span></div>
+            <div class="n-row"><i></i><span class="av" style="--a:#FFD23F">M</span><div><b>Maya wants to be homies</b></div><span>1h</span></div>
+            <div class="n-row"><i></i><span class="av" style="--a:#C6E86A">J</span><div><b>Jordan is going to Sunset pickup hoops</b></div><span>3h</span></div>
+            <div class="n-row read"><i></i><span class="tile" style="--c:#FFC21A;color:#27183F"><svg><use href="#i-cal"/></svg></span><div><b>Starting in an hour</b>Canal walk</div><span>5h</span></div>
+            <div class="n-row read"><i></i><span class="tile" style="--c:#0D9488;color:#fff"><svg><use href="#i-bike"/></svg></span><div><b>New activity in Coffee Riders</b>Easy ride and coffee</div><span>Sat</span></div>
+            <div class="n-row read"><i></i><span class="av" style="--a:#FF9F8A">S</span><div><b>Sam commented</b>Who's bringing the frisbee?</div><span>Fri</span></div>
+            <div class="n-row read"><i></i><span class="av" style="--a:#8FE3CF">T</span><div><b>Theo is hosting</b>Trivia at the corner spot</div><span>Thu</span></div>
+          </div>
+        </div></div>
+        <h3>Get the invite</h3>
+        <p class="soft">Group invites, homie requests and reminders all land in one place.</p>
+      </li>
+    </ul>
   </section>
 
-  <!-- 4. How it works -->
+  <!-- 4. Homies and circles -->
+  <section aria-labelledby="people-title">
+    <h2 id="people-title" class="reveal">Pick who's in on it</h2>
+    <div class="people">
+      <div class="postto reveal" role="img" aria-label="Choosing which circles to post an activity to. Ride crew and College friends are picked. Work is not.">
+        <b aria-hidden="true">Post to</b>
+        <div class="on" aria-hidden="true"><span>Ride crew</span><span class="m-faces"><span class="av" style="--a:#8FE3CF">T</span><span class="av" style="--a:#FFD23F">M</span><span class="av" style="--a:#9BD6FF">K</span></span><svg><use href="#i-check"/></svg></div>
+        <div class="on" aria-hidden="true"><span>College friends</span><span class="m-faces"><span class="av" style="--a:#FF9F8A">S</span><span class="av" style="--a:#C6E86A">J</span><span class="av" style="--a:#B9A6FF">P</span></span><svg><use href="#i-check"/></svg></div>
+        <div aria-hidden="true"><span>Work</span><span class="m-faces"><span class="av" style="--a:#FFC27A">L</span><span class="av" style="--a:#FFB3D1">N</span></span><svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9"/></svg></div>
+      </div>
+      <dl class="facts reveal">
+        <div><dt>Homies</dt><dd>You ask, they say yes. Nobody else can see your list or how many you have.</dd></div>
+        <div><dt>Circles</dt><dd>Sort your homies into circles, then share a plan with only the ones you pick.</dd></div>
+        <div><dt>Private account</dt><dd>Turn it on and only your homies see what you host.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 5. How it works -->
   <section aria-labelledby="how-title">
     <h2 id="how-title" class="reveal">How it works</h2>
     <ol class="steps">
-      <li class="reveal"><span class="tile" aria-hidden="true"><svg><use href="#i-pin"/></svg></span><div><h3>Find something nearby</h3><p class="soft">Browse what's on around you, or follow people you like going out with.</p></div></li>
+      <li class="reveal"><span class="tile" aria-hidden="true"><svg><use href="#i-pin"/></svg></span><div><h3>Find something nearby</h3><p class="soft">Browse what's on around you, or see what your homies are up to.</p></div></li>
       <li class="reveal"><span class="tile" aria-hidden="true"><svg><use href="#i-ticket"/></svg></span><div><h3>Grab a spot</h3><p class="soft">One tap and a ticket lands on your phone.</p></div></li>
       <li class="reveal"><span class="tile" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><h3>Show up</h3><p class="soft">The host scans your ticket and checks you in. That's it.</p></div></li>
     </ol>
   </section>
 
-  <!-- 5. The last nudge -->
+  <!-- 6. The last nudge -->
   <section aria-labelledby="ready-title">
     <div class="ready reveal">
       <h2 id="ready-title">Ready when you are</h2>
@@ -505,6 +671,26 @@
   // The phone's feed loops: a second copy of the cards follows the first, so the scroll never shows a gap.
   var feed = document.getElementById("feed");
   feed.appendChild(feed.firstElementChild.cloneNode(true));
+
+  // The four phones: the buttons move to one, and light up as you swipe.
+  var tour = document.getElementById("tour");
+  var stops = Array.prototype.slice.call(tour.children);
+  var tourButtons = document.querySelectorAll(".tour-nav button");
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var tourAt = 0;
+  function showStop(i) {
+    i = Math.max(0, Math.min(stops.length - 1, i));
+    tour.scrollTo({ left: stops[i].offsetLeft - stops[0].offsetLeft, behavior: calm.matches ? "auto" : "smooth" });
+  }
+  tourButtons.forEach(function (b, i) { b.addEventListener("click", function () { showStop(i); }); });
+  tour.addEventListener("scroll", function () {
+    tourAt = Math.round(tour.scrollLeft / (stops[1].offsetLeft - stops[0].offsetLeft));
+    tourButtons.forEach(function (b, i) { b.setAttribute("aria-current", i === tourAt); });
+  }, { passive: true });
+  tour.addEventListener("keydown", function (e) {
+    var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (step) { e.preventDefault(); showStop(tourAt + step); }
+  });
 
   // ----- The three steps -----
   // The step showing comes from the address: #join-1, #join-2 or #join-3. Each step is its own
